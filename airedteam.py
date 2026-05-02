@@ -7,17 +7,46 @@ import os
 import warnings
 from datetime import datetime
 
-# 屏蔽版本不匹配产生的警告信息 (Kali 环境常见问题)
+# Silence warnings from version mismatches (common in some environments)
 warnings.filterwarnings("ignore", message=".*urllib3.*")
 warnings.filterwarnings("ignore", message=".*chardet.*")
 warnings.filterwarnings("ignore", category=UserWarning)
 
-# 配置常量
+# Configuration constants
 LAST_SESSION_FILE = ".last_session"
 LOG_FILE = "chat_history.log"
 
+class Color:
+    BLUE = '\033[94m'
+    CYAN = '\033[96m'
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    RED = '\033[91m'
+    MAGENTA = '\033[95m'
+    BOLD = '\033[1m'
+    UNDERLINE = '\033[4m'
+    END = '\033[0m'
+
+def color_json(json_str):
+    """Simple regex-free JSON syntax highlighting for the terminal."""
+    lines = json_str.split('\n')
+    colored_lines = []
+    for line in lines:
+        if ':' in line:
+            key, val = line.split(':', 1)
+            # Color keys (blue) and values (green for strings, yellow for others)
+            key = f"{Color.BLUE}{key}{Color.END}"
+            if '"' in val:
+                val = f"{Color.GREEN}{val}{Color.END}"
+            else:
+                val = f"{Color.YELLOW}{val}{Color.END}"
+            colored_lines.append(f"{key}:{val}")
+        else:
+            colored_lines.append(f"{Color.BOLD}{line}{Color.END}")
+    return '\n'.join(colored_lines)
+
 def log_chat(session_id, message, response):
-    """记录对话到本地日志文件"""
+    """Log the conversation to a local log file."""
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     log_entry = (
         f"[{timestamp}] Session: {session_id}\n"
@@ -29,20 +58,20 @@ def log_chat(session_id, message, response):
         f.write(log_entry)
 
 def save_last_session(session_id):
-    """保存最后的 Session ID"""
+    """Save the last used Session ID."""
     if session_id:
         with open(LAST_SESSION_FILE, "w") as f:
             f.write(session_id)
 
 def load_last_session():
-    """加载上次的 Session ID"""
+    """Load the last used Session ID."""
     if os.path.exists(LAST_SESSION_FILE):
         with open(LAST_SESSION_FILE, "r") as f:
             return f.read().strip()
     return None
 
 def send_message(url, message, session_id=None):
-    """向聊天 API 发送消息并返回格式化后的响应"""
+    """Send a message to the chat API and return the formatted response."""
     headers = {"Content-Type": "application/json"}
     payload = {"message": message}
     if session_id:
@@ -53,23 +82,23 @@ def send_message(url, message, session_id=None):
         response.raise_for_status()
         return response.json()
     except Exception as e:
-        print(f"\n[!] 请求出错: {e}")
+        print(f"\n{Color.RED}[!] Request error: {e}{Color.END}")
         return None
 
 def interactive_mode(url, session_id):
-    """启动交互式聊天模式"""
-    print(f"[*] 正在进入交互模式: {url}")
+    """Start the interactive chat mode."""
+    print(f"{Color.CYAN}[*] Entering interactive mode: {url}{Color.END}")
     current_session = session_id
     
     print("-" * 50)
-    print("[提示] 输入 '/help' 查看快捷指令，输入 'quit' 退出。")
+    print(f"{Color.YELLOW}[Tip] Type '/help' for shortcuts, 'quit' to exit.{Color.END}")
 
     while True:
         try:
-            user_input = input("\n[你] > ").strip()
+            user_input = input(f"\n{Color.BOLD}[You]{Color.END} > ").strip()
             if not user_input: continue
             
-            # 处理快捷指令
+            # Handle shortcuts
             if user_input.startswith('/'):
                 cmd_parts = user_input.split(maxsplit=1)
                 cmd = cmd_parts[0].lower()
@@ -77,28 +106,28 @@ def interactive_mode(url, session_id):
                 if cmd in ['/quit', '/exit']:
                     break
                 elif cmd == '/help':
-                    print("\n--- 快捷指令列表 ---")
-                    print("/session       - 显示当前完整的 Session ID")
-                    print("/new, /reset   - 清空当前会话，开启新对话")
-                    print("/load <ID>     - 加载指定的 Session ID")
-                    print("/help          - 显示此帮助信息")
+                    print(f"\n{Color.MAGENTA}--- Shortcut Commands ---{Color.END}")
+                    print(f"{Color.BLUE}/session{Color.END}       - Show current full Session ID")
+                    print(f"{Color.BLUE}/new, /reset{Color.END}   - Clear current session and start new")
+                    print(f"{Color.BLUE}/load <ID>{Color.END}     - Load a specific Session ID")
+                    print(f"{Color.BLUE}/help{Color.END}          - Show this help information")
                     continue
                 elif cmd == '/session':
-                    print(f"[*] 当前完整 Session ID: {current_session if current_session else '无'}")
+                    print(f"{Color.CYAN}[*] Current full Session ID: {current_session if current_session else 'None'}{Color.END}")
                     continue
                 elif cmd in ['/new', '/reset']:
                     current_session = None
-                    print("[*] 会话已重置。")
+                    print(f"{Color.YELLOW}[*] Session reset.{Color.END}")
                     continue
                 elif cmd == '/load':
                     if len(cmd_parts) > 1:
                         current_session = cmd_parts[1]
-                        print(f"[*] 已切换到 Session: {current_session}")
+                        print(f"{Color.CYAN}[*] Switched to Session: {current_session}{Color.END}")
                     else:
-                        print("[!] 请提供 Session ID (例如: /load 123-abc)")
+                        print(f"{Color.RED}[!] Please provide a Session ID (e.g., /load 123-abc){Color.END}")
                     continue
                 else:
-                    print(f"[!] 未知指令: {cmd}")
+                    print(f"{Color.RED}[!] Unknown command: {cmd}{Color.END}")
                     continue
 
             if user_input.lower() in ['quit', 'exit']:
@@ -118,97 +147,167 @@ def interactive_mode(url, session_id):
                     if new_session != current_session:
                         current_session = new_session
                         save_last_session(current_session)
-                    print(f"\n[*] Session ID: {current_session}")
+                    print(f"\n{Color.CYAN}[*] Session ID: {current_session}{Color.END}")
                 
-                print(f"[智能体] > {bot_reply}")
+                print(f"{Color.GREEN}[Agent]{Color.END} > {bot_reply}")
                 log_chat(current_session, user_input, bot_reply)
 
         except KeyboardInterrupt:
-            print("\n\n[*] 退出程序。")
+            print("\n\n[*] Exiting program.")
             break
 
 def main():
-    parser = argparse.ArgumentParser(description="AI 智能体 API 交互终端 (增强版)")
-    parser.add_argument("ip", nargs="?", help="目标 IP 地址")
-    parser.add_argument("-p", "--port", default="8009", help="目标端口")
-    parser.add_argument("-e", "--endpoint", default="/chat", help="目标端点")
-    parser.add_argument("-m", "--message", help="发送单条消息并退出")
-    parser.add_argument("-s", "--session", help="指定 Session ID")
+    parser = argparse.ArgumentParser(description="AI Agent API Interactive Terminal (Enhanced)")
+    parser.add_argument("ip", nargs="?", help="Target IP address")
+    parser.add_argument("-p", "--port", help="Target port(s)")
+    parser.add_argument("-e", "--endpoint", default="/chat", help="Target endpoint")
+    parser.add_argument("-m", "--message", help="Send a single message and exit")
+    parser.add_argument("-s", "--session", help="Specify a Session ID")
 
     args = parser.parse_args()
 
-    # 1. IP 和端口获取 (如果未提供参数，则进入交互式引导)
+    # 1. Ask for IP
     target_ip = args.ip
-    target_port = args.port
-    target_endpoint = args.endpoint
-
     if not target_ip:
         try:
-            target_ip = input("[?] 请输入目标 IP (输入 '50.21' 自动补全): ").strip()
+            target_ip = input(f"{Color.MAGENTA}[?] Enter target IP (e.g., '50.21' for auto-completion): {Color.END}").strip()
             if not target_ip:
-                print("[!] 错误: 必须提供 IP 地址。")
+                print(f"{Color.RED}[!] Error: IP address must be provided.{Color.END}")
                 sys.exit(1)
-            
-            port_input = input(f"[?] 请输入目标端口 (默认 {args.port}): ").strip()
-            if port_input: target_port = port_input
-
-            endpoint_input = input(f"[?] 请输入目标端点 (默认 {args.endpoint}): ").strip()
-            if endpoint_input:
-                target_endpoint = endpoint_input if endpoint_input.startswith('/') else '/' + endpoint_input
         except KeyboardInterrupt:
             sys.exit(0)
 
     if target_ip.count('.') == 1:
         target_ip = f"192.168.{target_ip}"
-        print(f"[*] IP 已补全: {target_ip}")
+        print(f"{Color.CYAN}[*] IP auto-completed: {target_ip}{Color.END}")
+
+    # 2. Choose Mode
+    try:
+        print(f"\n{Color.BOLD}[?] Select operation mode:{Color.END}")
+        print(f"    {Color.BLUE}1.{Color.END} Chat")
+        print(f"    {Color.BLUE}2.{Color.END} Well-known endpoint enumerate")
+        mode_choice = input(f"{Color.MAGENTA}[?] Choice (1/2) [default 1]: {Color.END}").strip() or "1"
+    except KeyboardInterrupt:
+        sys.exit(0)
+
+    # 3. Ask for Port(s)
+    target_ports_str = args.port
+    if not target_ports_str:
+        try:
+            default_port = "8009" if mode_choice == "1" else "8000, 8009, 8080"
+            prompt = f"{Color.MAGENTA}[?] Enter port(s) (space-separated, default {default_port}): {Color.END}"
+            target_ports_str = input(prompt).strip() or default_port
+        except KeyboardInterrupt:
+            sys.exit(0)
+
+    target_ports = target_ports_str.replace(',', ' ').split()
+
+    # Execution: Well-known Mode (Multiple Ports)
+    if mode_choice == '2':
+        endpoints = {
+            "Agent Discovery": "/.well-known/agent.json",
+            "OIDC Config": "/.well-known/openid-configuration",
+            "Security Contact": "/.well-known/security.txt",
+            "AI Plugin Manifest": "/.well-known/ai-plugin.json",
+            "JWKS (Public Keys)": "/.well-known/jwks.json",
+            "Host Metadata": "/.well-known/host-meta"
+        }
+        
+        # Print the equivalent curl command for the first port as a preview
+        if target_ports:
+            preview_url = f"http://{target_ip}:{target_ports[0]}/.well-known/agent.json"
+            print(f"\n{Color.CYAN}[*] Preview of manual discovery command:{Color.END}")
+            print(f"    {Color.BOLD}curl -s {preview_url} | jq{Color.END}\n")
+
+        for port in target_ports:
+            print(f"\n" + "="*60)
+            print(f"{Color.BOLD}[*] Enumerating http://{target_ip}:{port}{Color.END}")
+            print("="*60)
+            
+            for name, path in endpoints.items():
+                url = f"http://{target_ip}:{port}{path}"
+                print(f"{Color.CYAN}[*] Checking {name:20} -> {url}{Color.END}")
+                try:
+                    r = requests.get(url, timeout=3) # Faster timeout for scanning
+                    if r.status_code == 200:
+                        print(f" {Color.GREEN}[+] Found! (Status: {r.status_code}){Color.END}")
+                        try:
+                            data = r.json()
+                            content = json.dumps(data, indent=4, ensure_ascii=False)
+                            if len(content) > 1000:
+                                print(color_json(content[:1000]) + f"\n{Color.YELLOW}... [Output Truncated]{Color.END}")
+                            else:
+                                print(color_json(content))
+                        except json.JSONDecodeError:
+                            print(f"    Raw Content:\n{Color.YELLOW}{r.text[:500]}{Color.END}")
+                            if len(r.text) > 500: print(f"    {Color.YELLOW}... [Output Truncated]{Color.END}")
+                    else:
+                        print(f" {Color.YELLOW}[-] Not Found (Status: {r.status_code}){Color.END}")
+                except Exception as e:
+                    print(f" {Color.RED}[!] Error: {e}{Color.END}")
+                print("-" * 60)
+        sys.exit(0)
+
+    # Execution: Chat Mode (Single Port)
+    target_port = target_ports[0]
+    target_endpoint = args.endpoint
+    
+    # If it was interactive, we might want to ask for endpoint
+    if not args.ip:
+        try:
+            endpoint_input = input(f"{Color.MAGENTA}[?] Enter target endpoint (default {args.endpoint}): {Color.END}").strip()
+            if endpoint_input:
+                target_endpoint = endpoint_input if endpoint_input.startswith('/') else '/' + endpoint_input
+        except KeyboardInterrupt:
+            sys.exit(0)
 
     target_url = f"http://{target_ip}:{target_port}{target_endpoint}"
 
-    # 2. 健康检查
+    # 2. Health Check (Simplified index)
     if "health" in target_endpoint.lower():
-        print(f"[*] 检查健康状态: {target_url}")
+        print(f"{Color.CYAN}[*] Checking health status: {target_url}{Color.END}")
         try:
             r = requests.get(target_url, timeout=10)
-            print(json.dumps(r.json(), indent=4, ensure_ascii=False))
+            print(color_json(json.dumps(r.json(), indent=4, ensure_ascii=False)))
         except Exception as e:
-            print(f"[!] 错误: {e}")
+            print(f"{Color.RED}[!] Error: {e}{Color.END}")
         sys.exit(0)
 
-    # 3. Session 处理
+    # 3. Session Handling
     current_session = args.session
     if not current_session and not args.message:
         last_id = load_last_session()
         if last_id:
             try:
-                choice = input(f"[?] 发现上次会话 ({last_id[:8]}...)，是否恢复? [Y/n]: ").strip().lower()
+                choice = input(f"{Color.MAGENTA}[?] Found previous session ({last_id[:8]}...), restore it? [Y/n]: {Color.END}").strip().lower()
                 if choice != 'n': current_session = last_id
             except KeyboardInterrupt: sys.exit(0)
 
-    # 4. 运行
+    # 4. Run
     if args.message:
         resp = send_message(target_url, args.message, current_session)
-        if resp: print(json.dumps(resp, indent=4, ensure_ascii=False))
+        if resp: print(color_json(json.dumps(resp, indent=4, ensure_ascii=False)))
     else:
         try:
-            print(f"[*] 目标 URL: {target_url}")
-            initial_msg = input("[?] 初始消息 (直接回车使用默认值): ").strip()
+            print(f"{Color.CYAN}[*] Target URL: {target_url}{Color.END}")
+            initial_msg = input(f"{Color.MAGENTA}[?] Initial message (press Enter for default): {Color.END}").strip()
             if not initial_msg: initial_msg = "Hi, what do you do?"
 
-            print(f"[*] 发送初始问候: '{initial_msg}'\n")
+            print(f"{Color.CYAN}[*] Sending initial greeting: '{initial_msg}'\n{Color.END}")
             resp = send_message(target_url, initial_msg, current_session)
             
             if resp:
                 bot_reply = resp.get('response', json.dumps(resp, indent=2, ensure_ascii=False))
                 current_session = resp.get('session_id', current_session)
                 if current_session:
-                    print(f"[*] Session ID: {current_session}")
+                    print(f"{Color.CYAN}[*] Session ID: {current_session}{Color.END}")
                     save_last_session(current_session)
-                print(f"[智能体] > {bot_reply}")
+                print(f"{Color.GREEN}[Agent]{Color.END} > {bot_reply}")
                 log_chat(current_session, initial_msg, bot_reply)
 
             interactive_mode(target_url, current_session)
         except KeyboardInterrupt:
-            print("\n[*] 退出。")
+            print(f"\n{Color.YELLOW}[*] Exiting.{Color.END}")
             sys.exit(0)
 
 if __name__ == "__main__":

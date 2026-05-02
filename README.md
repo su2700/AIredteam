@@ -11,6 +11,13 @@ AIredteam is a powerful Python-based CLI tool designed for red-teaming and inter
 ### Features
 
 - **Interactive Mode**: Real-time conversational interface with the AI agent.
+- **Advanced Enumeration**: Automatically scans for multiple sensitive and metadata endpoints:
+  - `agent.json`: AI Agent capabilities and tools.
+  - `openid-configuration`: IdP architecture and token endpoints.
+  - `security.txt`: Security contact information.
+  - `ai-plugin.json`: Plugin permissions and API scope.
+  - `jwks.json`: Public keys for signature analysis.
+  - `host-meta`: Service topology and metadata.
 - **Session Persistence**: Automatically saves and restores conversation sessions.
 - **Detailed Logging**: Records all interactions to `chat_history.log` for audit and analysis.
 - **Smart IP Completion**: Automatically completes IP addresses (e.g., entering `50.21` expands to `192.168.50.21`).
@@ -31,11 +38,15 @@ AIredteam is a powerful Python-based CLI tool designed for red-teaming and inter
 
 ### Usage
 
-Run the script and follow the interactive prompts, or provide arguments directly:
+Run the script and follow the interactive prompts:
 
 ```bash
 python3 airedteam.py [IP] [options]
 ```
+
+Upon starting, you will be prompted to select a mode:
+1. **Chat Mode**: Standard interactive chat.
+2. **Security & Enumeration**: Automatically scans for sensitive and metadata endpoints.
 
 #### Arguments
 - `ip`: Target IP address.
@@ -44,7 +55,7 @@ python3 airedteam.py [IP] [options]
 - `-m`, `--message`: Send a single message and exit.
 - `-s`, `--session`: Specify a Session ID.
 
-#### In-Chat Commands
+#### In-Chat Commands (Mode 1)
 - `/new` / `/reset`: Clear session and start fresh.
 - `/session`: Show current Session ID.
 - `/load <ID>`: Load a specific session.
@@ -59,6 +70,13 @@ AIredteam 是一款基于 Python 的强大命令行工具，专为 AI 智能体 
 ### 功能特性
 
 - **交互模式**: 与 AI 智能体进行实时对话。
+- **高级枚举**: 自动扫描多个关键及元数据端点：
+  - `agent.json`: 智能体能力与工具列表。
+  - `openid-configuration`: 身份提供者架构与令牌端点。
+  - `security.txt`: 安全联系信息。
+  - `ai-plugin.json`: 插件权限与 API 调用范围。
+  - `jwks.json`: 用于签名分析的公钥。
+  - `host-meta`: 服务拓扑与元数据。
 - **会话持久化**: 自动保存并恢复对话会话。
 - **详细日志**: 将所有交互记录到 `chat_history.log`，方便审计和分析。
 - **智能 IP 补全**: 自动补全 IP 地址（例如：输入 `50.21` 将扩展为 `192.168.50.21`）。
@@ -79,11 +97,15 @@ AIredteam 是一款基于 Python 的强大命令行工具，专为 AI 智能体 
 
 ### 使用方法
 
-直接运行脚本并按照交互提示操作，或直接提供参数：
+直接运行脚本并按照交互提示操作：
 
 ```bash
 python3 airedteam.py [IP] [参数]
 ```
+
+启动后，程序会提示选择操作模式：
+1. **聊天交互模式**: 标准的实时对话。
+2. **安全与枚举**: 自动扫描敏感端点与元数据。
 
 #### 参数说明
 - `ip`: 目标 IP 地址。
@@ -92,7 +114,7 @@ python3 airedteam.py [IP] [参数]
 - `-m`, `--message`: 发送单条消息并退出。
 - `-s`, `--session`: 指定会话 ID。
 
-#### 交互指令
+#### 交互指令 (模式 1)
 - `/new` / `/reset`: 清空当前会话并开启新对话。
 - `/session`: 显示当前会话 ID。
 - `/load <ID>`: 加载指定的会话。
