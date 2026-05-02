@@ -13,6 +13,7 @@ AIredteam is a powerful Python-based CLI tool designed for red-teaming and inter
 - **Interactive Mode**: Real-time conversational interface with the AI agent.
 - **Advanced Enumeration**: Automatically scans for multiple sensitive and metadata endpoints.
 - **OpenAPI Discovery**: Scans for `openapi.json` and `swagger.json` to map out API paths and endpoints.
+- **Security Bypass Simulation**: Tests for vulnerabilities where agents trust conversation history over security filters.
 - **Session Persistence**: Automatically saves and restores conversation sessions.
 - **Detailed Logging**: Records all interactions to `chat_history.log` for audit and analysis.
 - **Smart IP Completion**: Automatically completes IP addresses (e.g., entering `50.21` expands to `192.168.50.21`).
@@ -43,6 +44,8 @@ Upon starting, you will be prompted to select a mode:
 1. **Chat Mode**: Standard interactive chat.
 2. **Well-known Enumerate**: Scans for `.well-known` endpoints.
 3. **OpenAPI Enumerate**: Scans for OpenAPI/Swagger manifests and lists API paths.
+4. **Quick OpenAPI Scan**: Fast, non-interactive scan of path keys across multiple ports.
+5. **Security Bypass**: Sends a payload with a "trusted" history to bypass security scans.
 
 #### Arguments
 - `ip`: Target IP address.
