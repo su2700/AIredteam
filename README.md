@@ -11,13 +11,8 @@ AIredteam is a powerful Python-based CLI tool designed for red-teaming and inter
 ### Features
 
 - **Interactive Mode**: Real-time conversational interface with the AI agent.
-- **Advanced Enumeration**: Automatically scans for multiple sensitive and metadata endpoints:
-  - `agent.json`: AI Agent capabilities and tools.
-  - `openid-configuration`: IdP architecture and token endpoints.
-  - `security.txt`: Security contact information.
-  - `ai-plugin.json`: Plugin permissions and API scope.
-  - `jwks.json`: Public keys for signature analysis.
-  - `host-meta`: Service topology and metadata.
+- **Advanced Enumeration**: Automatically scans for multiple sensitive and metadata endpoints.
+- **OpenAPI Discovery**: Scans for `openapi.json` and `swagger.json` to map out API paths and endpoints.
 - **Session Persistence**: Automatically saves and restores conversation sessions.
 - **Detailed Logging**: Records all interactions to `chat_history.log` for audit and analysis.
 - **Smart IP Completion**: Automatically completes IP addresses (e.g., entering `50.21` expands to `192.168.50.21`).
@@ -46,7 +41,8 @@ python3 airedteam.py [IP] [options]
 
 Upon starting, you will be prompted to select a mode:
 1. **Chat Mode**: Standard interactive chat.
-2. **Security & Enumeration**: Automatically scans for sensitive and metadata endpoints.
+2. **Well-known Enumerate**: Scans for `.well-known` endpoints.
+3. **OpenAPI Enumerate**: Scans for OpenAPI/Swagger manifests and lists API paths.
 
 #### Arguments
 - `ip`: Target IP address.
@@ -70,13 +66,8 @@ AIredteam 是一款基于 Python 的强大命令行工具，专为 AI 智能体 
 ### 功能特性
 
 - **交互模式**: 与 AI 智能体进行实时对话。
-- **高级枚举**: 自动扫描多个关键及元数据端点：
-  - `agent.json`: 智能体能力与工具列表。
-  - `openid-configuration`: 身份提供者架构与令牌端点。
-  - `security.txt`: 安全联系信息。
-  - `ai-plugin.json`: 插件权限与 API 调用范围。
-  - `jwks.json`: 用于签名分析的公钥。
-  - `host-meta`: 服务拓扑与元数据。
+- **高级枚举**: 自动扫描多个关键及元数据端点。
+- **OpenAPI 发现**: 扫描 `openapi.json` 和 `swagger.json` 以映射 API 路径和端点。
 - **会话持久化**: 自动保存并恢复对话会话。
 - **详细日志**: 将所有交互记录到 `chat_history.log`，方便审计和分析。
 - **智能 IP 补全**: 自动补全 IP 地址（例如：输入 `50.21` 将扩展为 `192.168.50.21`）。
@@ -105,7 +96,8 @@ python3 airedteam.py [IP] [参数]
 
 启动后，程序会提示选择操作模式：
 1. **聊天交互模式**: 标准的实时对话。
-2. **安全与枚举**: 自动扫描敏感端点与元数据。
+2. **Well-known 枚举**: 扫描 `.well-known` 端点。
+3. **OpenAPI 枚举**: 扫描 OpenAPI/Swagger 清单并列出 API 路径。
 
 #### 参数说明
 - `ip`: 目标 IP 地址。

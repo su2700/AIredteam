@@ -11,13 +11,8 @@ A Python-based CLI tool designed for interacting with AI agent APIs. It provides
 ### Key Features
 
 - **Interactive Mode:** Real-time chat with the AI agent.
-- **Advanced Enumeration:** Scans for standard sensitive and metadata endpoints:
-  - `openid-configuration`: IdP architecture and token endpoints.
-  - `agent.json`: Agent Protocol metadata.
-  - `security.txt`: Security contact information.
-  - `ai-plugin.json`: Plugin permissions and API scope.
-  - `jwks.json`: Public keys for JWT signature analysis.
-  - `host-meta`: Service topology and metadata.
+- **Advanced Enumeration:** Scans for standard sensitive and metadata endpoints (OIDC, Agent Protocol, Security, etc.).
+- **OpenAPI Discovery:** Maps out API paths from `openapi.json` or `swagger.json` manifests.
 - **Session Management:** Automatically saves and can restore the last session ID.
 - **Logging:** Records all interactions to `chat_history.log`.
 - **Flexible Configuration:** Customize target IP, port, and API endpoints via CLI arguments or interactive prompts.
@@ -40,7 +35,8 @@ python3 airedteam.py [IP] [options]
 
 Upon execution, the script will prompt for a mode:
 1. **Chat Mode (Default):** Enter the interactive chat loop.
-2. **Security & Enumeration:** Query multiple discovery endpoints and display results.
+2. **Well-known Enumerate:** Query multiple security and metadata endpoints.
+3. **OpenAPI Enumerate:** Scan for OpenAPI manifests and list API paths.
 
 #### Arguments:
 

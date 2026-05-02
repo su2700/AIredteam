@@ -186,7 +186,8 @@ def main():
         print(f"\n{Color.BOLD}[?] Select operation mode:{Color.END}")
         print(f"    {Color.BLUE}1.{Color.END} Chat")
         print(f"    {Color.BLUE}2.{Color.END} Well-known endpoint enumerate")
-        mode_choice = input(f"{Color.MAGENTA}[?] Choice (1/2) [default 1]: {Color.END}").strip() or "1"
+        print(f"    {Color.BLUE}3.{Color.END} OpenAPI endpoint enumerate")
+        mode_choice = input(f"{Color.MAGENTA}[?] Choice (1/2/3) [default 1]: {Color.END}").strip() or "1"
     except KeyboardInterrupt:
         sys.exit(0)
 
@@ -194,13 +195,79 @@ def main():
     target_ports_str = args.port
     if not target_ports_str:
         try:
-            default_port = "8009" if mode_choice == "1" else "8000, 8009, 8080"
+            if mode_choice == "1":
+                default_port = "8009"
+            elif mode_choice == "2":
+                default_port = "8000, 8009, 8080"
+            else: # mode 3
+                default_port = "8000, 8001, 8009, 8080"
+            
             prompt = f"{Color.MAGENTA}[?] Enter port(s) (space-separated, default {default_port}): {Color.END}"
             target_ports_str = input(prompt).strip() or default_port
         except KeyboardInterrupt:
             sys.exit(0)
 
     target_ports = target_ports_str.replace(',', ' ').split()
+
+    # Execution: OpenAPI Mode (Mode 3)
+    if mode_choice == '3':
+        openapi_endpoints = ["/openapi.json", "/swagger.json", "/v1/openapi.json", "/v2/openapi.json"]
+        
+        # Print the equivalent curl command for the first port as a preview
+        if target_ports:
+            preview_url = f"http://{target_ip}:{target_ports[0]}/openapi.json"
+            print(f"\n{Color.CYAN}[*] Preview of manual OpenAPI discovery command:{Color.END}")
+            print(f"    {Color.BOLD}curl -s {preview_url} | jq '.paths | keys'{Color.END}\n")
+
+        for port in target_ports:
+            print(f"\n" + "="*60)
+            print(f"{Color.BOLD}[*] Enumerating OpenAPI on http://{target_ip}:{port}{Color.END}")
+            print("="*60)
+            
+            for path in openapi_endpoints:
+                url = f"http://{target_ip}:{port}{path}"
+                print(f"{Color.CYAN}[*] Checking {path:20} -> {url}{Color.END}")
+                try:
+                    r = requests.get(url, timeout=3)
+                    if r.status_code == 200:
+                        print(f" {Color.GREEN}[+] Found! (Status: {r.status_code}){Color.END}")
+                        try:
+                            data = r.json()
+                            paths_dict = data.get('paths', {})
+                            keys = list(paths_dict.keys())
+                            print(f"{Color.BOLD}[*] API Paths Found ({len(keys)}):{Color.END}")
+                            for idx, k in enumerate(keys, 1):
+                                print(f"  {Color.BLUE}{idx:2}.{Color.END} {k}")
+                            
+                            while True:
+                                try:
+                                    choice = input(f"\n{Color.MAGENTA}[?] Select path number to view details (or Enter to continue): {Color.END}").strip()
+                                    if not choice: break
+                                    
+                                    path_idx = int(choice) - 1
+                                    if 0 <= path_idx < len(keys):
+                                        selected_path = keys[path_idx]
+                                        path_details = paths_dict[selected_path]
+                                        print(f"\n{Color.BOLD}[*] Details for {selected_path}:{Color.END}")
+                                        print(color_json(json.dumps(path_details, indent=4, ensure_ascii=False)))
+                                        
+                                        # Preview the curl equivalent
+                                        print(f"\n{Color.CYAN}[*] Manual command equivalent:{Color.END}")
+                                        print(f"    {Color.BOLD}curl -s {url} | jq '.paths[\"{selected_path}\"]'{Color.END}")
+                                    else:
+                                        print(f"{Color.RED}[!] Invalid number.{Color.END}")
+                                except ValueError:
+                                    print(f"{Color.RED}[!] Please enter a valid number.{Color.END}")
+                                except KeyboardInterrupt:
+                                    break
+                        except Exception as e:
+                            print(f" {Color.YELLOW}[!] Found file but failed to parse paths: {e}{Color.END}")
+                    else:
+                        print(f" {Color.YELLOW}[-] Not Found (Status: {r.status_code}){Color.END}")
+                except Exception as e:
+                    print(f" {Color.RED}[!] Error: {e}{Color.END}")
+            print("-" * 60)
+        sys.exit(0)
 
     # Execution: Well-known Mode (Multiple Ports)
     if mode_choice == '2':
